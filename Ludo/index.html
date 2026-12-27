@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Royal Ludo</title>
+  <link rel="icon" type="image/svg+xml" href="svg/royal-ludo-icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-backdrop" class="app-backdrop">
+    <div class="backdrop-lattice" aria-hidden="true"></div>
+    <svg id="home-hills-svg" class="home-hills-svg" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+      <path id="home-hill-back" d="M0,432 Q140,352 288,408 Q352,432 400,384 L400,800 L0,800 Z" />
+      <path id="home-hill-front" d="M0,560 Q200,488 400,552 L400,800 L0,800 Z" />
+    </svg>
+
+    <!-- ===================== 1. HOME SCREEN ===================== -->
+    <section id="screen-home" class="screen active" aria-label="Home Screen">
+      <div class="screen-scroll home-container">
+        <header class="home-top-hud">
+          <div class="coin-pill" data-testid="home_coin_pill" aria-label="Coin balance and total wins">
+            <span class="coin-icon" aria-hidden="true">●</span>
+            <span id="home-coins" class="coin-value">100</span>
+            <span id="home-wins-badge" class="wins-badge">• 0W</span>
+          </div>
+          <div class="hud-icon-row">
+            <button id="btn-hud-stats" class="hud-circle-btn" aria-label="Statistics" data-testid="hud_stats_button" data-hud-idx="0">
+              <svg viewBox="0 0 24 24" class="icon-svg"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"/></svg>
+            </button>
+            <button id="btn-hud-shop" class="hud-circle-btn" aria-label="Theme Shop" data-testid="hud_shop_button" data-hud-idx="1">
+              <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>
+            </button>
+            <button id="btn-hud-settings" class="hud-circle-btn" aria-label="Rules and Settings" data-testid="home_settings_button" data-hud-idx="2">
+              <svg viewBox="0 0 24 24" class="icon-svg"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Hero Banner + Mini Board Emblem -->
+        <div class="hero-row">
+          <div class="hero-crest-card">
+            <svg class="royal-crown-sm" viewBox="0 0 60 36" aria-hidden="true">
+              <polygon points="6,32 2,9 18,21 30,3 42,21 58,9 54,32" fill="#FFCA28" stroke="#4E2606" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="30" cy="4" r="3" fill="#E53935"/>
+            </svg>
+            <div class="hero-subtitle-row">
+              <span class="accent-star">★</span>
+              <span class="hero-6p-label">6 PLAYER</span>
+              <span class="accent-star">★</span>
+            </div>
+            <div class="ludo-letters-row" aria-label="LUDO">
+              <span class="ludo-letter" style="background:#E53935">L</span>
+              <span class="ludo-letter" style="background:#F5B400">U</span>
+              <span class="ludo-letter" style="background:#1E88E5">D</span>
+              <span class="ludo-letter" style="background:#2E9E49">O</span>
+            </div>
+            <div class="hero-tagline-pill">Roll • Move • Win</div>
+          </div>
+
+          <button id="btn-home-emblem" class="hero-emblem-card" aria-label="Open Match Setup">
+            <canvas id="home-mini-hex-canvas" width="240" height="240"></canvas>
+          </button>
+        </div>
+
+        <!-- Primary Play Button -->
+        <button id="btn-play-now" class="btn-primary-royal play-now-btn" data-testid="play_now_button">
+          <svg viewBox="0 0 24 24" class="icon-svg-lg"><path d="M8 5v14l11-7z"/></svg>
+          <span>PLAY NOW</span>
+        </button>
+
+        <button id="btn-resume-match" class="btn-resume-royal hidden" data-testid="resume_game_button">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+          <span>RESUME SAVED MATCH</span>
+        </button>
+
+        <!-- Game Modes 6-card Grid -->
+        <div class="royal-panel home-modes-panel">
+          <div class="panel-heading">GAME MODES</div>
+          <div id="home-modes-grid" class="home-modes-grid"></div>
+        </div>
+
+        <!-- Bottom Action Dock -->
+        <nav class="home-dock-row" aria-label="Quick navigation">
+          <button id="btn-dock-shop" class="dock-btn" data-dock-idx="0">
+            <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>
+            <span>Shop</span>
+          </button>
+          <button id="btn-dock-rules" class="dock-btn" data-dock-idx="1">
+            <svg viewBox="0 0 24 24" class="icon-svg"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+            <span>Rules</span>
+          </button>
+          <button id="btn-dock-guide" class="dock-btn" data-dock-idx="2">
+            <svg viewBox="0 0 24 24" class="icon-svg"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>
+            <span>Guide</span>
+          </button>
+          <button id="btn-dock-daily" class="dock-btn" data-dock-idx="3">
+            <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
+            <span id="daily-reward-label">+150</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ===================== 2. MATCH SETUP SCREEN ===================== -->
+    <section id="screen-setup" class="screen" aria-label="Match Setup Screen">
+      <header class="royal-top-header">
+        <button id="btn-setup-back" class="royal-circle-btn" aria-label="Back" data-testid="back_button">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="royal-header-crest">
+          <svg class="royal-crown-hdr" viewBox="0 0 60 36" aria-hidden="true">
+            <polygon points="6,32 2,9 18,21 30,3 42,21 58,9 54,32" fill="#FFCA28" stroke="#4E2606" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="30" cy="4" r="3" fill="#E53935"/>
+          </svg>
+          <div class="header-crest-pill">MATCH SETUP</div>
+        </div>
+        <button id="btn-setup-settings" class="royal-circle-btn" aria-label="Game Rules and Settings" data-testid="setup_settings_button">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </button>
+      </header>
+
+      <div class="screen-scroll setup-scroll">
+        <div class="setup-inner">
+          <!-- Board Preview Row -->
+          <div class="board-preview-grid">
+            <button id="card-preview-square" class="board-preview-card selected" data-testid="board_preview_square">
+              <div class="preview-canvas-wrap">
+                <canvas id="setup-square-preview" width="180" height="180"></canvas>
+              </div>
+              <div class="board-preview-pill">✓ Square Board</div>
+              <div class="board-preview-sub">2–4 Players • ACTIVE</div>
+            </button>
+            <button id="card-preview-hex" class="board-preview-card" data-testid="board_preview_hex">
+              <div class="preview-canvas-wrap">
+                <canvas id="setup-hex-preview" width="180" height="180"></canvas>
+              </div>
+              <div class="board-preview-pill">Hexagonal Board</div>
+              <div class="board-preview-sub">5–6 Players</div>
+            </button>
+          </div>
+          <div id="setup-board-hint" class="info-banner hidden"></div>
+
+          <!-- Game Mode Section -->
+          <div class="royal-divider"><span>GAME MODE</span></div>
+          <div id="setup-modes-grid" class="setup-modes-grid"></div>
+          <div id="setup-headstart-picker" class="headstart-card hidden">
+            <span>Starting Tokens on Board:</span>
+            <div class="headstart-btns">
+              <button class="headstart-opt selected" data-count="1" data-testid="head_start_1">1 Token</button>
+              <button class="headstart-opt" data-count="2" data-testid="head_start_2">2 Tokens</button>
+            </div>
+          </div>
+
+          <!-- Number of Players Section -->
+          <div class="royal-divider"><span>NUMBER OF PLAYERS</span></div>
+          <div class="royal-card player-count-panel">
+            <div class="player-count-row">
+              <button class="count-btn" data-count="2" data-testid="player_count_2">2P</button>
+              <button class="count-btn" data-count="3" data-testid="player_count_3">3P</button>
+              <button class="count-btn selected" data-count="4" data-testid="player_count_4">4P</button>
+              <button class="count-btn" data-count="5" data-testid="player_count_5">5P</button>
+              <button class="count-btn" data-count="6" data-testid="player_count_6">6P</button>
+            </div>
+            <div id="setup-board-indicator" class="board-indicator-pill">SQUARE BOARD • 4 ACTIVE SEATS</div>
+          </div>
+
+          <!-- Player Configuration Section -->
+          <div class="royal-divider"><span>PLAYER CONFIGURATION</span></div>
+          <div id="setup-min-human-warning" class="warning-banner hidden" data-testid="min_human_warning">
+            Minimum 1 Human player is required to start the match.
+          </div>
+          <div id="setup-players-list" class="setup-players-list"></div>
+        </div>
+      </div>
+
+      <footer class="setup-bottom-bar">
+        <button id="btn-start-match" class="start-match-btn" data-testid="start_match_button">
+          <div class="start-dice-badge" aria-hidden="true">
+            <span class="mini-pip tl"></span><span class="mini-pip tr"></span>
+            <span class="mini-pip c"></span>
+            <span class="mini-pip bl"></span><span class="mini-pip br"></span>
+          </div>
+          <div class="start-match-text">
+            <span class="start-match-title">START MATCH</span>
+            <span id="start-match-subtitle" class="start-match-sub">4 Players • Square Board • Classic</span>
+          </div>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ===================== 3. GAME SCREEN ===================== -->
+    <section id="screen-game" class="screen" aria-label="Game Screen">
+      <div id="game-layout" class="game-layout">
+        <div class="game-board-stage">
+          <canvas id="game-board-canvas"></canvas>
+        </div>
+
+        <div class="game-hud-column">
+          <header class="game-top-header">
+            <div class="game-hdr-actions">
+              <button id="btn-game-home" class="hud-circle-btn-sm" aria-label="Home menu" data-testid="home_button">
+                <svg viewBox="0 0 24 24" class="icon-svg-sm"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+              </button>
+              <button id="btn-game-pause" class="hud-circle-btn-sm" aria-label="Pause game" data-testid="pause_button">
+                <svg viewBox="0 0 24 24" class="icon-svg-sm"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+            </div>
+            <div class="game-hdr-center">
+              <div class="game-hdr-title">ROYAL LUDO</div>
+              <div class="game-hdr-meta">
+                <span id="game-mode-badge" class="mode-badge">CLASSIC • 4P SQUARE</span>
+                <span class="hdr-coin-inline"><span class="coin-dot">●</span> <span id="game-coins">100</span></span>
+              </div>
+            </div>
+            <button id="btn-game-sound" class="hud-circle-btn-sm" aria-label="Toggle sound" data-testid="sound_toggle_button">
+              <svg id="icon-game-sound" viewBox="0 0 24 24" class="icon-svg-sm"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            </button>
+          </header>
+
+          <div id="game-players-strip" class="players-strip"></div>
+
+          <div id="game-lock-banner" class="lock-banner hidden" data-testid="home_lock_tooltip"></div>
+
+          <!-- Control Panel (Player Info & Turn Status — dice are inside each player's home on the board) -->
+          <div id="game-control-panel" class="control-panel">
+            <div id="game-status-strip" class="turn-status-strip">
+              <span id="game-status-text" class="turn-status-text">Red's turn! Tap your home dice.</span>
+              <div class="status-badges-row">
+                <span id="game-six-badge" class="six-bonus-badge hidden" data-testid="six_bonus_indicator">SIX! ROLL AGAIN</span>
+                <span id="game-ready-badge" class="ready-badge hidden">2 READY</span>
+              </div>
+            </div>
+
+            <div class="control-main-row">
+              <div class="active-player-info">
+                <div id="active-player-avatar" class="active-avatar"></div>
+                <div class="active-player-meta">
+                  <div id="active-player-name" class="active-player-name">Red (You)</div>
+                  <div id="active-player-tokens" class="active-tokens-pill">4/4 tokens left</div>
+                </div>
+              </div>
+
+              <div id="active-player-turn-badge" class="turn-status-pill highlight" data-testid="turn_status_indicator">TAP YOUR DICE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. THEME SHOP SCREEN ===================== -->
+    <section id="screen-shop" class="screen" aria-label="Theme Shop Screen">
+      <header class="royal-top-header">
+        <button id="btn-shop-back" class="royal-circle-btn" aria-label="Back" data-testid="back_button">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="royal-header-crest">
+          <svg class="royal-crown-hdr" viewBox="0 0 60 36" aria-hidden="true">
+            <polygon points="6,32 2,9 18,21 30,3 42,21 58,9 54,32" fill="#FFCA28" stroke="#4E2606" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="30" cy="4" r="3" fill="#E53935"/>
+          </svg>
+          <div class="header-crest-pill">THEME SHOP</div>
+        </div>
+        <div class="shop-coin-pill" data-testid="shop_coin_balance">
+          <span class="coin-icon" aria-hidden="true">●</span>
+          <span id="shop-coins">100</span>
+        </div>
+      </header>
+
+      <div class="shop-tabs-bar" role="tablist" aria-label="Shop Categories">
+        <button class="shop-tab active" data-category="BOARD" role="tab" data-testid="tab_BOARD">Boards</button>
+        <button class="shop-tab" data-category="TOKEN" role="tab" data-testid="tab_TOKEN">Tokens</button>
+        <button class="shop-tab" data-category="DICE" role="tab" data-testid="tab_DICE">Dice</button>
+        <button class="shop-tab" data-category="EFFECT" role="tab" data-testid="tab_EFFECT">Effects</button>
+      </div>
+
+      <div id="shop-notice-banner" class="shop-notice hidden" data-testid="shop_notice_banner">
+        <span id="shop-notice-text"></span>
+        <button id="btn-dismiss-notice" class="notice-close-btn" aria-label="Dismiss message">✕</button>
+      </div>
+
+      <div class="screen-scroll shop-scroll">
+        <div class="shop-inner">
+          <div id="shop-hero-card" class="shop-hero-card"></div>
+          <div id="shop-items-grid" class="shop-items-grid"></div>
+          <div class="shop-guarantee-card">
+            Themes customize visuals only and never alter Ludo rules or dice odds.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. STATS SCREEN ===================== -->
+    <section id="screen-stats" class="screen" aria-label="Statistics Screen">
+      <header class="royal-top-header">
+        <button id="btn-stats-back" class="royal-circle-btn" aria-label="Back">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="royal-header-crest">
+          <svg class="royal-crown-hdr" viewBox="0 0 60 36" aria-hidden="true">
+            <polygon points="6,32 2,9 18,21 30,3 42,21 58,9 54,32" fill="#FFCA28" stroke="#4E2606" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="30" cy="4" r="3" fill="#E53935"/>
+          </svg>
+          <div class="header-crest-pill">STATISTICS</div>
+        </div>
+        <button id="btn-stats-shop" class="royal-circle-btn" aria-label="Theme Shop">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>
+        </button>
+      </header>
+
+      <div class="screen-scroll subpage-scroll">
+        <div class="subpage-inner">
+          <div class="stats-summary-row-3">
+            <div class="stat-tile"><span class="stat-lbl">Games</span><span id="stat-games" class="stat-val">0</span></div>
+            <div class="stat-tile"><span class="stat-lbl">Wins</span><span id="stat-wins" class="stat-val">0</span></div>
+            <div class="stat-tile"><span class="stat-lbl">Win %</span><span id="stat-winrate" class="stat-val">0%</span></div>
+          </div>
+          <div class="stats-summary-row-2">
+            <div class="stat-tile"><span class="stat-lbl">Captures</span><span id="stat-captures" class="stat-val">0</span></div>
+            <div class="stat-tile"><span class="stat-lbl">Best Reward</span><span id="stat-best-reward" class="stat-val">+0</span></div>
+          </div>
+          <div class="royal-divider"><span>RECENT MATCH HISTORY</span></div>
+          <div id="stats-history-list" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 6. RULES & SETTINGS SCREEN ===================== -->
+    <section id="screen-rules" class="screen" aria-label="Rules and Settings Screen">
+      <header class="royal-top-header">
+        <button id="btn-rules-back" class="royal-circle-btn" aria-label="Back">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="royal-header-crest">
+          <svg class="royal-crown-hdr" viewBox="0 0 60 36" aria-hidden="true">
+            <polygon points="6,32 2,9 18,21 30,3 42,21 58,9 54,32" fill="#FFCA28" stroke="#4E2606" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="30" cy="4" r="3" fill="#E53935"/>
+          </svg>
+          <div class="header-crest-pill">RULES & SETTINGS</div>
+        </div>
+        <button id="btn-rules-shop" class="royal-circle-btn" aria-label="Theme Shop">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>
+        </button>
+      </header>
+
+      <div class="screen-scroll subpage-scroll">
+        <div id="settings-content" class="subpage-inner settings-list"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 7. HOW TO PLAY SCREEN ===================== -->
+    <section id="screen-guide" class="screen" aria-label="How to Play Screen">
+      <header class="royal-top-header">
+        <button id="btn-guide-back" class="royal-circle-btn" aria-label="Back">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="royal-header-crest">
+          <svg class="royal-crown-hdr" viewBox="0 0 60 36" aria-hidden="true">
+            <polygon points="6,32 2,9 18,21 30,3 42,21 58,9 54,32" fill="#FFCA28" stroke="#4E2606" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="30" cy="4" r="3" fill="#E53935"/>
+          </svg>
+          <div class="header-crest-pill">HOW TO PLAY</div>
+        </div>
+        <button id="btn-guide-shop" class="royal-circle-btn" aria-label="Theme Shop">
+          <svg viewBox="0 0 24 24" class="icon-svg"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>
+        </button>
+      </header>
+
+      <div class="screen-scroll subpage-scroll">
+        <div class="subpage-inner guide-list">
+          <div class="guide-card">
+            <h3>1. Automatic 4P &amp; 6P Boards</h3>
+            <p>Games with 2–4 players load the classic square 52-tile board, while 5–6 players load the hexagonal 78-tile board. Each color has its own yard, start tile, 5-cell home column, and center finish.</p>
+          </div>
+          <div class="guide-card">
+            <h3>2. Entering the Board</h3>
+            <p>Roll a 6 (or 1 &amp; 6 in Open Start mode) to move a token from your yard onto your colored starting square.</p>
+          </div>
+          <div class="guide-card">
+            <h3>3. Clockwise Movement</h3>
+            <p>Tokens move clockwise around the outer track toward the next arm, then loop all active arms until reaching their own arm to enter their colored home column.</p>
+          </div>
+          <div class="guide-card">
+            <h3>4. Captures &amp; Safe Stars</h3>
+            <p>Landing on an opponent token sends it back to its yard and awards +50 coins (for human players)! Colored start squares and Star (★) squares protect tokens from capture.</p>
+          </div>
+          <div class="guide-card">
+            <h3>5. Game Modes</h3>
+            <p>Try Classic (4 tokens), Quick Mode (1 token to win), Open Start (1 or 6 enters), Head Start (1–2 tokens pre-deployed), 2 Token Game, or Master Ludo (capture an opponent before entering home).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MODALS & OVERLAYS ===================== -->
+    <!-- Pause Match Modal -->
+    <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-card">
+        <h2 id="pause-title" class="modal-title">Game Paused</h2>
+        <p class="modal-body">Your match progress is safely saved offline. Resume now or return to the Home menu.</p>
+        <div class="modal-actions">
+          <button id="btn-pause-home" class="btn-outline-royal">Save &amp; Home</button>
+          <button id="btn-pause-resume" class="btn-primary-royal modal-btn">Resume</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset Data Modal -->
+    <div id="modal-reset" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+      <div class="modal-card">
+        <h2 id="reset-title" class="modal-title">Reset All Data?</h2>
+        <p class="modal-body">This clears coins, shop unlocks, statistics, match history, and any saved game.</p>
+        <div class="modal-actions">
+          <button id="btn-reset-cancel" class="btn-outline-royal">Cancel</button>
+          <button id="btn-reset-confirm" class="btn-danger-royal">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Theme Preview Modal -->
+    <div id="modal-preview" class="modal-backdrop hidden" role="dialog" aria-modal="true" data-testid="live_preview_modal">
+      <div id="preview-modal-card" class="preview-modal-card">
+        <div class="preview-header">
+          <div>
+            <div class="preview-kicker">LIVE THEME PREVIEW</div>
+            <div id="preview-item-name" class="preview-title">Winter Frost</div>
+          </div>
+          <button id="btn-preview-board-toggle" class="preview-toggle-btn" data-testid="preview_board_toggle">Hex (6P)</button>
+        </div>
+        <div id="preview-stage" class="preview-stage">
+          <canvas id="preview-stage-canvas" width="520" height="420"></canvas>
+        </div>
+        <p id="preview-item-desc" class="preview-desc"></p>
+        <div class="modal-actions">
+          <button id="btn-preview-close" class="btn-outline-royal" data-testid="preview_close_button">Close</button>
+          <button id="btn-preview-action" class="btn-primary-royal modal-btn">Equipped</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Celebration Overlay -->
+    <div id="overlay-victory" class="victory-overlay hidden" role="dialog" aria-modal="true" data-testid="victory_dialog">
+      <canvas id="victory-canvas" class="victory-canvas"></canvas>
+      <div id="victory-content" class="victory-content">
+        <div class="victory-scroll">
+          <svg class="victory-crown" viewBox="0 0 80 50" aria-hidden="true">
+            <polygon points="8,44 4,13 24,28 40,6 56,28 76,13 72,44" fill="#FFCA28" stroke="#4E2606" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="4" cy="12" r="4" fill="#E53935"/>
+            <circle cx="40" cy="5" r="4" fill="#E53935"/>
+            <circle cx="76" cy="12" r="4" fill="#E53935"/>
+          </svg>
+          <div class="victory-avatar-wrap">
+            <div id="victory-avatar" class="victory-avatar"></div>
+            <div class="victory-trophy-badge" aria-hidden="true">🏆</div>
+          </div>
+          <div class="victory-banner-row">
+            <span class="victory-trophy-icon" aria-hidden="true">🏆</span>
+            <span class="victory-title">VICTORY!</span>
+            <span class="victory-trophy-icon" aria-hidden="true">♛</span>
+          </div>
+          <div id="victory-winner-name" class="victory-winner-name">Player Wins!</div>
+          <div class="victory-badges-row">
+            <span id="victory-color-pill" class="victory-color-pill">RED</span>
+            <span id="victory-mode-pill" class="victory-mode-pill">Classic • 4 Players</span>
+          </div>
+          <div class="victory-summary-card">
+            <div class="victory-card-heading">MATCH SUMMARY</div>
+            <div class="victory-stats-grid">
+              <div class="vstat-tile"><span class="vstat-lbl">Duration</span><span id="vstat-duration" class="vstat-val">00:00</span></div>
+              <div class="vstat-tile"><span class="vstat-lbl">Dice Rolls</span><span id="vstat-rolls" class="vstat-val">0</span></div>
+              <div class="vstat-tile"><span class="vstat-lbl">Coins Earned</span><span id="vstat-coins" class="vstat-val accent">+0</span></div>
+              <div class="vstat-tile"><span class="vstat-lbl">Winner Captures</span><span id="vstat-wcap" class="vstat-val">0</span></div>
+              <div class="vstat-tile"><span class="vstat-lbl">Sent Home</span><span id="vstat-senthome" class="vstat-val">0</span></div>
+              <div class="vstat-tile"><span class="vstat-lbl">Tokens Finished</span><span id="vstat-finished" class="vstat-val">0/4</span></div>
+            </div>
+            <div class="victory-rank-heading">PLAYER RANKINGS</div>
+            <div id="victory-rankings-list" class="victory-rankings-list"></div>
+          </div>
+        </div>
+        <div class="victory-actions">
+          <button id="btn-victory-again" class="btn-primary-royal victory-again-btn" data-testid="winner_play_again_button">↻ Play Again</button>
+          <div class="victory-actions-row">
+            <button id="btn-victory-home" class="btn-secondary-royal" data-testid="winner_home_button">Back to Home</button>
+            <button id="btn-victory-stats" class="btn-dock-stats" data-testid="winner_stats_button">View Statistics</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
